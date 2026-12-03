@@ -67,15 +67,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tl { display: inline-flex; align-items: center; gap: 5px; }
 .tl .sq { outline: 1.5px solid var(--cream); }
 .switch { display: flex; border: 1.5px solid var(--cream); border-radius: 6px; overflow: hidden; }
-.switch button { border: 0; background: none; color: var(--cream); padding: 6px 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
+.switch button { border: 0; background: none; color: var(--cream); padding: 4px 11px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
 .switch button + button { border-left: 1.5px solid var(--cream); }
 .switch button.on { background: var(--cream); color: var(--terra-d); }
 .switch button:hover:not(.on) { background: rgba(58, 38, 25, 0.18); }
 
 /* the day strip */
 .strip { position: relative; margin-top: 16px; }
+.strip-in { position: relative; }
 .strip-ev { position: relative; }
-.blk { position: absolute; height: 30px; display: block; line-height: 30px; padding: 0 8px; border: 0; border-radius: 4px; background: var(--cream); color: var(--brown); font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-align: left; box-shadow: inset 4px 0 0 var(--cat-other); }
+.blk { position: absolute; height: 30px; display: block; min-width: max-content; line-height: 30px; padding: 0 8px; border: 0; border-radius: 4px; background: var(--cream); color: var(--brown); font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-align: left; box-shadow: inset 4px 0 0 var(--cat-other); }
 .blk b { font: 600 11.5px var(--mono); font-stretch: 87.5%; margin-right: 6px; }
 .blk.cat-sport { box-shadow: inset 4px 0 0 var(--brown); }
 .blk.cat-appointment { box-shadow: inset 4px 0 0 var(--cat-appointment); }
@@ -436,8 +437,21 @@ dialog::backdrop { background: rgba(58, 38, 25, 0.45); }
   .tabbar .nav-i { flex-direction: column; gap: 1px; padding: 5px 0; font-size: 12px; justify-content: center; }
   .tabbar .nav-i.on { background: transparent; color: var(--amber); }
   .mods { columns: 1; padding-bottom: 100px; }
-  .blk { font-size: 12.5px; padding: 0 5px; }
-  .blk b { display: none; }
+  /* Today band: compact header, timeline scrolls sideways at 60px an hour */
+  .band { padding-bottom: 14px; }
+  .band-top { flex-wrap: nowrap; align-items: flex-start; gap: 10px; }
+  .band-top > div:first-child { min-width: 0; }
+  .band h1 { font-size: 18px; }
+  .sum { font-size: 13px; gap: 2px 10px; }
+  .switch { flex: none; border-width: 1px; border-radius: 5px; margin-top: 1px; }
+  .switch button { padding: 3px 8px; font-size: 12px; }
+  .switch button + button { border-left-width: 1px; }
+  .strip { margin: 6px calc(-1 * var(--gut)) 0; padding: 6px var(--gut) 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--gut), #000 calc(100% - var(--gut)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--gut), #000 calc(100% - var(--gut)), transparent); }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip-in { width: 1080px; }
+  .blk { font-size: 12.5px; padding: 0 7px; }
+  .travel li { font-size: 13px; padding: 6px 9px; gap: 1px 10px; }
   .cell { min-height: 54px; padding: 3px; }
   .ce { font-size: 0; height: 6px; padding: 0; border-radius: 2px; }
   .tr-grid { grid-template-columns: minmax(0, 1fr); }

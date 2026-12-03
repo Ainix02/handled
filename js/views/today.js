@@ -12,6 +12,8 @@ const H0 = 6, H1 = 24, SPAN = H1 - H0;
 const pos = (h) => Math.max(0, Math.min(100, ((h - H0) / SPAN) * 100));
 const hOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h + m / 60; };
 const hDate = (d) => d.getHours() + d.getMinutes() / 60;
+const PX_H = 60;
+const PHONE = () => matchMedia('(max-width: 700px)').matches;
 const guessHere = (d) => (d.getDay() >= 1 && d.getDay() <= 5 && d.getHours() >= 8 && d.getHours() < 17 ? 'work' : 'home');
 const short = (k) => fmtDay(parseKey(k), { weekday: 'short', day: 'numeric' });
 
@@ -32,12 +34,16 @@ async function autoLocate(ctx) {
 
 // The day as one strip from 06:00 to midnight: events, leave-by marks, rain hours, now.
 function dayStrip(b, key, mode, now, s) {
-  const evs = b.events.filter((e) => e.start && e.category !== 'holiday');
+  const evs = b.events.filter((e) => e.start && e.category !== 'holiday').sort((x, y) => x.start.localeCompare(y.start));
+  // Blocks are at least as wide as their label, so titles are never cut.
+  // On a phone the strip is wider than the screen (60px an hour) and scrolls sideways.
+  const stripPx = PHONE() ? SPAN * PX_H : Math.max(600, innerWidth - 64);
   const lanes = [];
   const blocks = evs.map((e) => {
     let a = pos(hOf(e.start));
     const z = e.end ? pos(hOf(e.end)) : pos(hOf(e.start) + 1);
-    const w = Math.max(z - a, 9);
+    const labelPx = 66 + e.title.length * 8.2; // generous: used to keep lanes apart
+    const w = Math.min(100, Math.max(z - a, (labelPx / stripPx) * 100));
     if (a + w > 100) a = 100 - w;
     let lane = 0;
     while (lanes[lane] != null && lanes[lane] > a) lane++;
@@ -49,12 +55,12 @@ function dayStrip(b, key, mode, now, s) {
   const leaves = Object.values(b.leaves).filter((l) => l.leave).map((l) => `<span class="lv" style="left:${pos(hDate(l.leave))}%">leave ${hm(l.leave)}</span>`).join('');
   const ticks = [6, 9, 12, 15, 18, 21, 24].map((h) => `<span style="left:${pos(h)}%">${pad(h % 24)}</span>`).join('');
   const nowMark = mode === 'today' && hDate(now) >= H0 ? `<i class="now" style="left:${pos(hDate(now))}%"><b>${hm(now)}</b></i>` : '';
-  return `<div class="strip">
+  return `<div class="strip"><div class="strip-in">
     <div class="strip-ev" style="height:${Math.max(1, lanes.length) * 34}px">${blocks.join('') || '<span class="free">Nothing booked. A free day.</span>'}</div>
     <div class="strip-lv">${leaves}</div>
     <div class="strip-ax">${rain}${ticks}</div>
     ${nowMark}
-  </div>`;
+  </div></div>`;
 }
 
 export async function render(root, ctx, { first, alive }) {
@@ -217,6 +223,22 @@ export async function render(root, ctx, { first, alive }) {
   })() : '';
 
   root.innerHTML = `${band}<div class="mods">${bag}${trams}${wx}${todos}${train}${upcoming}${pass}</div>`;
+
+  // Phone: open the scrolling strip on what matters (now, or the first leave/event), and keep
+  // the user's own scroll position across the one-minute refresh.
+  const strip = root.querySelector('.strip');
+  if (strip && strip.scrollWidth > strip.clientWidth) {
+    if (ctx.stripKey === key && ctx.stripScroll != null) strip.scrollLeft = ctx.stripScroll;
+    else {
+      const marks = [...Object.values(b.leaves).filter((l) => l.leave).map((l) => hDate(l.leave)),
+        ...b.events.filter((e) => e.start).map((e) => hOf(e.start))];
+      const focus = mode === 'today' ? Math.min(hDate(now), ...marks.filter((h) => h >= hDate(now) - 1)) : Math.min(...marks, 8);
+      strip.scrollLeft = Math.max(0, (Math.min(focus, H1) - H0 - 0.75) * PX_H);
+      ctx.stripKey = key;
+      ctx.stripScroll = null;
+    }
+    strip.onscroll = () => { ctx.stripScroll = strip.scrollLeft; ctx.stripKey = key; };
+  }
 
   // ---------- handlers ----------
   root.onsubmit = (e) => {
