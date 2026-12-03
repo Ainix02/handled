@@ -437,7 +437,7 @@ dialog::backdrop { background: rgba(58, 38, 25, 0.45); }
   .tabbar .nav-i { flex-direction: column; gap: 1px; padding: 5px 0; font-size: 12px; justify-content: center; }
   .tabbar .nav-i.on { background: transparent; color: var(--amber); }
   .mods { columns: 1; padding-bottom: 100px; }
-  /* Today band: compact header, timeline scrolls sideways at 60px an hour */
+  /* Today band: compact header; the timeline zooms to the busy part of the day */
   .band { padding-bottom: 14px; }
   .band-top { flex-wrap: nowrap; align-items: flex-start; gap: 10px; }
   .band-top > div:first-child { min-width: 0; }
@@ -446,10 +446,7 @@ dialog::backdrop { background: rgba(58, 38, 25, 0.45); }
   .switch { flex: none; border-width: 1px; border-radius: 5px; margin-top: 1px; }
   .switch button { padding: 3px 8px; font-size: 12px; }
   .switch button + button { border-left-width: 1px; }
-  .strip { margin: 6px calc(-1 * var(--gut)) 0; padding: 6px var(--gut) 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--gut), #000 calc(100% - var(--gut)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--gut), #000 calc(100% - var(--gut)), transparent); }
-  .strip::-webkit-scrollbar { display: none; }
-  .strip-in { width: 1080px; }
+  .strip { margin-top: 12px; }
   .blk { font-size: 12.5px; padding: 0 7px; }
   .travel li { font-size: 13px; padding: 6px 9px; gap: 1px 10px; }
   .cell { min-height: 54px; padding: 3px; }
