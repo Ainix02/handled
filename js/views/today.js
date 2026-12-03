@@ -10,7 +10,6 @@ import { dateKey, addDays, hm, pad, esc, fmtDay, parseKey, atTime, relDay, daysB
 
 const hOf = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h + m / 60; };
 const hDate = (d) => d.getHours() + d.getMinutes() / 60;
-const PHONE = () => matchMedia('(max-width: 700px)').matches;
 const guessHere = (d) => (d.getDay() >= 1 && d.getDay() <= 5 && d.getHours() >= 8 && d.getHours() < 17 ? 'work' : 'home');
 const short = (k) => fmtDay(parseKey(k), { weekday: 'short', day: 'numeric' });
 
@@ -29,28 +28,14 @@ async function autoLocate(ctx) {
   } catch {}
 }
 
-// The day as one strip: events, leave-by marks, rain hours, now.
-// Computer: 06:00 to midnight. Phone: zoomed to the part of the day that has something in it
-// (from now or the first leave/event to just after the last one, at least 6 hours), so no empty hours.
+// The day as one strip from 06:00 to midnight: events, leave-by marks, rain hours, now.
+// Computer only; on a phone the band shows Morning / Afternoon columns instead.
 function dayStrip(b, key, mode, now, s) {
   const evs = b.events.filter((e) => e.start && e.category !== 'holiday').sort((x, y) => x.start.localeCompare(y.start));
-  const phone = PHONE();
-  let H0 = 6, H1 = 24;
-  if (phone) {
-    const pts = [
-      ...evs.flatMap((e) => [hOf(e.start), e.end ? hOf(e.end) : hOf(e.start) + 1]),
-      ...Object.values(b.leaves).filter((l) => l.leave).map((l) => hDate(l.leave)),
-    ];
-    if (mode === 'today') pts.push(hDate(now));
-    if (!evs.length) pts.push(mode === 'today' ? hDate(now) + 5 : 8, mode === 'today' ? hDate(now) : 20);
-    H0 = Math.max(0, Math.floor(Math.min(...pts) - 0.25));
-    H1 = Math.min(24, Math.ceil(Math.max(...pts) + 0.25));
-    while (H1 - H0 < 6) { if (H1 < 24) H1++; if (H1 - H0 < 6 && H0 > 0) H0--; }
-  }
-  const SPAN = H1 - H0;
+  const H0 = 6, H1 = 24, SPAN = H1 - H0;
   const pos = (h) => Math.max(0, Math.min(100, ((h - H0) / SPAN) * 100));
   // Blocks are at least as wide as their label, so titles are never cut.
-  const stripPx = phone ? Math.max(280, innerWidth - 36) : Math.max(600, innerWidth - 64);
+  const stripPx = Math.max(600, innerWidth - 64);
   const lanes = [];
   const blocks = evs.map((e) => {
     let a = pos(hOf(e.start));
@@ -66,7 +51,7 @@ function dayStrip(b, key, mode, now, s) {
   const rain = hoursRange(b.wx, key, H0, Math.min(23, H1 - 1)).filter((h) => h.rain >= s.rainProb)
     .map((h) => `<i class="rain" style="left:${pos(h.h)}%;width:${100 / SPAN}%" title="Rain ${h.rain}% at ${h.h}h"></i>`).join('');
   const leaves = Object.values(b.leaves).filter((l) => l.leave).map((l) => `<span class="lv" style="left:${pos(hDate(l.leave))}%">leave ${hm(l.leave)}</span>`).join('');
-  const step = phone ? (SPAN <= 7 ? 1 : SPAN <= 13 ? 2 : 3) : 3;
+  const step = 3;
   const tickHours = [];
   for (let h = H0; h < H1; h += step) tickHours.push(h);
   if (H1 - tickHours[tickHours.length - 1] < step * 0.6) tickHours.pop();
@@ -114,6 +99,21 @@ export async function render(root, ctx, { first, alive }) {
         : `<span class="tv-h">${esc(l.missing)}</span>`}</li>`;
   }).join('');
 
+  // Phone: the day in two columns, each event with its own leave-by line (replaces strip + travel).
+  const item = (e) => {
+    const l = b.leaves[e.id];
+    const where = l?.toLabel && l.toLabel !== e.title ? l.toLabel : '';
+    return `<li class="hv cat-${e.category}" data-edit="${e.id}">
+      <span class="hv-t"><b>${e.start || 'All day'}</b>${esc(e.title)}</span>
+      ${where ? `<span class="hv-w">${esc(where)}</span>` : ''}
+      ${l?.leave ? `<span class="hv-l">Leave ${esc(l.fromLabel)} <b>${hm(l.leave)}</b>${l.live ? ' <i>live</i>' : ''}</span><span class="hv-h">${MODE_WORD[l.mode]}${esc(l.how)}</span>`
+        : l?.missing ? `<span class="hv-h">${esc(l.missing)}</span>` : ''}</li>`;
+  };
+  const am = b.events.filter((e) => !e.start || e.start < '12:00');
+  const pm = b.events.filter((e) => e.start && e.start >= '12:00');
+  const half = (title, list) => `<div class="half"><h3>${title}</h3>${list.length ? `<ul>${list.map(item).join('')}</ul>` : '<p class="hv-free">Free</p>'}</div>`;
+  const halves = `<div class="halves">${half('Morning', am)}${half('Afternoon', pm)}</div>`;
+
   const notes = [];
   if (mode === 'tomorrow' && b.bag.count > packedCount) notes.push(`<span class="pip">Pack tonight: ${b.bag.count - packedCount} items left</span>`);
   if (mode === 'today') b.events.filter((e) => e.category === 'sport' && e.start && atTime(key, e.end || e.start) <= now && !st.training.some((l) => l.eventId === e.id))
@@ -123,7 +123,7 @@ export async function render(root, ctx, { first, alive }) {
   const band = `<section class="band">
     <div class="band-top">
       <div>
-        <h1>${mode === 'today' ? fmtDay(now) : 'Tomorrow, ' + fmtDay(parseKey(key), { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
+        <h1>${fmtDay(parseKey(key), { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
         <p class="sum">${esc(b.summary)}</p>
       </div>
       <div class="switch" role="tablist">
@@ -133,6 +133,7 @@ export async function render(root, ctx, { first, alive }) {
     </div>
     ${dayStrip(b, key, mode, now, s)}
     ${travel ? `<ul class="travel">${travel}</ul>` : ''}
+    ${halves}
     ${notes.length ? `<div class="pips">${notes.join('')}</div>` : ''}
   </section>`;
 

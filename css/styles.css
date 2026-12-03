@@ -98,6 +98,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tv-t { font-weight: 700; }
 .tv-l b { font: 700 13px var(--mono); font-stretch: 87.5%; color: var(--amber); }
 .tv-h { opacity: 0.88; }
+/* Phone only: the day as Morning / Afternoon columns */
+.halves { display: none; }
+.half h3 { margin: 0 0 6px; font: 600 11px var(--mono); font-stretch: 87.5%; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75; padding-bottom: 4px; border-bottom: 1.5px solid rgba(251, 241, 227, 0.45); }
+.half ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hv { display: grid; gap: 2px; background: rgba(58, 38, 25, 0.22); border-radius: 4px; padding: 7px 8px 7px 10px; box-shadow: inset 3px 0 0 var(--cream); cursor: pointer; font-size: 12.5px; line-height: 1.3; min-width: 0; }
+.hv.cat-sport { box-shadow: inset 3px 0 0 var(--brown); }
+.hv.cat-appointment { box-shadow: inset 3px 0 0 var(--cat-appointment); }
+.hv.cat-holiday { box-shadow: inset 3px 0 0 var(--cat-holiday); }
+.hv.cat-other { box-shadow: inset 3px 0 0 var(--cat-other); }
+.hv-t { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.hv-t b { display: block; font: 700 12px var(--mono); font-stretch: 87.5%; opacity: 0.85; }
+.hv-w { opacity: 0.85; }
+.hv-l b { font: 700 13px var(--mono); font-stretch: 87.5%; color: var(--amber); }
+.hv-l i, .hv-h i { font-style: normal; font-size: 10px; font-weight: 700; border: 1px solid rgba(251, 241, 227, 0.6); border-radius: 3px; padding: 0 3px; margin-left: 3px; }
+.hv-h { opacity: 0.8; font-size: 11.5px; }
+.hv-free { margin: 2px 0 0; font-size: 13px; opacity: 0.6; }
 .tv-h i { font-style: normal; font-size: 11px; font-weight: 700; border: 1px solid rgba(251, 241, 227, 0.6); border-radius: 3px; padding: 0 4px; margin-left: 4px; }
 .pips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .pip { font-size: 13.5px; font-weight: 600; background: rgba(58, 38, 25, 0.22); color: var(--cream); border: 0; border-radius: 4px; padding: 4px 10px; }
@@ -438,7 +454,9 @@ dialog::backdrop { background: rgba(58, 38, 25, 0.45); }
   .tabbar .nav-i { flex-direction: column; gap: 1px; padding: 5px 0; font-size: 12px; justify-content: center; }
   .tabbar .nav-i.on { background: transparent; color: var(--amber); }
   .mods { columns: 1; padding-bottom: 100px; }
-  /* Today band: compact header; the timeline zooms to the busy part of the day */
+  /* Today band: compact header; Morning / Afternoon columns replace the timeline */
+  .strip, .travel { display: none; }
+  .halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
   .band { padding-bottom: 14px; }
   .band-top { flex-wrap: nowrap; align-items: flex-start; gap: 10px; }
   .band-top > div:first-child { min-width: 0; }
