@@ -1,0 +1,15 @@
+{
+  "name": "Handled",
+  "short_name": "Handled",
+  "description": "Your morning briefing, bag list, trams and life admin in one place.",
+  "start_url": "./#/today",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF1E3",
+  "theme_color": "#B8502F",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
